@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Irene's Magic">
+  <meta name="theme-color" content="#667eea">
+  <title>Irene's Magic Buttons! 🌈</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦋</text></svg>">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    
+    body {
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      font-family: 'Comic Sans MS', 'Chalkboard', 'Marker Felt', cursive, sans-serif;
+      overflow: hidden;
+      transition: background 0.5s ease;
+    }
+
+    html {
+      height: -webkit-fill-available;
+    }
+
+    .container {
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    
+    .title {
+      text-align: center;
+      padding: 12px;
+      font-size: 1.8rem;
+      color: white;
+      text-shadow: 3px 3px 0 #ff6b6b, 5px 5px 0 rgba(0,0,0,0.2);
+      animation: bounce 2s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    /* Tab Navigation */
+    .tab-nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 20px;
+      font-size: 1rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+    }
+
+    .tab-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+    }
+
+    .tab-btn.active {
+      transform: scale(1.05);
+    }
+
+    .tab-btn-magic {
+      background: linear-gradient(180deg, #ff9ff3, #f368e0);
+      color: white;
+    }
+
+    .tab-btn-magic.active {
+      background: linear-gradient(180deg, #ff6b9d, #c44569);
+    }
+
+    .tab-btn-music {
+      background: linear-gradient(180deg, #70a1ff, #5352ed);
+      color: white;
+    }
+
+    .tab-btn-music.active {
+      background: linear-gradient(180deg, #3867d6, #2c3e50);
+    }
+
+    /* Tab Content */
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    .score-display {
+      text-align: center;
+      font-size: 1.1rem;
+      color: white;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+      margin-bottom: 8px;
+    }
+
+    .score-display span {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #ffd32a;
+    }
+
+    .combo-display {
+      text-align: center;
+      font-size: 1.3rem;
+      color: #ffd32a;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.3s ease;
+      height: 28px;
+    }
+
+    .combo-display.active {
+      opacity: 1;
+      transform: scale(1);
+      animation: pulse 0.5s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 15px;
+      max-width: 400px;
+      margin: 0 auto;
+      flex-grow: 1;
+      align-content: center;
+    }
+
+    .button-grid-music {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .magic-btn {
+      aspect-ratio: 1;
+      border: none;
+      border-radius: 20px;
+      font-size: 2.5rem;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.3), 0 10px 20px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .music-btn {
+      aspect-ratio: 1;
+      border: none;
+      border-radius: 50%;
+      font-size: 2rem;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.3), 0 10px 20px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    }
+    
+    .magic-btn:active, .music-btn:active {
+      transform: translateY(5px) scale(0.95);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.3), 0 2px 5px rgba(0,0,0,0.2);
+    }
+    
+    .magic-btn::after, .music-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50%;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+      border-radius: 20px 20px 100px 100px;
+      pointer-events: none;
+    }
+
+    .music-btn::after {
+      border-radius: 50%;
+    }
+
+    .magic-btn.wiggle, .music-btn.wiggle {
+      animation: wiggle 0.5s ease;
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg) scale(1.1); }
+      75% { transform: rotate(10deg) scale(1.1); }
+    }
+    
+    /* Magic button colors */
+    .btn-red { background: linear-gradient(180deg, #ff6b6b, #ee5a5a); }
+    .btn-orange { background: linear-gradient(180deg, #ffa502, #ff7f00); }
+    .btn-yellow { background: linear-gradient(180deg, #ffd32a, #ffb142); }
+    .btn-green { background: linear-gradient(180deg, #2ed573, #1abc9c); }
+    .btn-blue { background: linear-gradient(180deg, #70a1ff, #5352ed); }
+    .btn-purple { background: linear-gradient(180deg, #a55eea, #8854d0); }
+    .btn-pink { background: linear-gradient(180deg, #ff9ff3, #f368e0); }
+    .btn-cyan { background: linear-gradient(180deg, #54a0ff, #2e86de); }
+    .btn-rainbow { 
+      background: linear-gradient(45deg, #ff6b6b, #ffa502, #ffd32a, #2ed573, #70a1ff, #a55eea);
+      background-size: 300% 300%;
+      animation: rainbow 2s ease infinite;
+    }
+    
+    @keyframes rainbow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .btn-secret {
+      background: linear-gradient(45deg, #ff9ff3, #ffeaa7, #81ecec, #a29bfe, #ff9ff3);
+      background-size: 400% 400%;
+      animation: rainbow 2s ease infinite, sparkle 1s ease infinite;
+    }
+
+    @keyframes sparkle {
+      0%, 100% { box-shadow: 0 6px 0 rgba(0,0,0,0.3), 0 10px 20px rgba(0,0,0,0.2), 0 0 20px rgba(255,255,255,0.5); }
+      50% { box-shadow: 0 6px 0 rgba(0,0,0,0.3), 0 10px 20px rgba(0,0,0,0.2), 0 0 40px rgba(255,255,255,0.8); }
+    }
+
+    /* Music note colors - pastel rainbow */
+    .note-c { background: linear-gradient(180deg, #ff6b6b, #ee5253); }
+    .note-d { background: linear-gradient(180deg, #ffa502, #ff7f00); }
+    .note-e { background: linear-gradient(180deg, #ffd32a, #f9ca24); }
+    .note-f { background: linear-gradient(180deg, #2ed573, #26de81); }
+    .note-g { background: linear-gradient(180deg, #54a0ff, #2e86de); }
+    .note-a { background: linear-gradient(180deg, #5f27cd, #341f97); }
+    .note-b { background: linear-gradient(180deg, #a55eea, #8854d0); }
+    .note-c2 { background: linear-gradient(180deg, #ff9ff3, #f368e0); }
+    .note-rainbow {
+      background: linear-gradient(45deg, #ff6b6b, #ffa502, #ffd32a, #2ed573, #54a0ff, #5f27cd, #a55eea, #ff9ff3);
+      background-size: 400% 400%;
+      animation: rainbow 2s ease infinite;
+      grid-column: span 3;
+      aspect-ratio: 3/1;
+      border-radius: 30px;
+      font-size: 2.5rem;
+    }
+    
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 2rem;
+      animation: float 1s ease-out forwards;
+      z-index: 1000;
+    }
+    
+    @keyframes float {
+      0% { 
+        opacity: 1; 
+        transform: translateY(0) scale(1) rotate(0deg); 
+      }
+      100% { 
+        opacity: 0; 
+        transform: translateY(-150px) scale(0) rotate(360deg); 
+      }
+    }
+
+    .confetti {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      animation: confetti-fall 3s ease-out forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% { 
+        opacity: 1;
+        transform: translateY(0) rotate(0deg);
+      }
+      100% { 
+        opacity: 0;
+        transform: translateY(100vh) rotate(720deg);
+      }
+    }
+
+    .magic-trail {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.5rem;
+      animation: trail-fade 0.5s ease-out forwards;
+      z-index: 998;
+    }
+
+    @keyframes trail-fade {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0); }
+    }
+
+    .shake {
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+      20%, 40%, 60%, 80% { transform: translateX(5px); }
+    }
+
+    .firework {
+      position: fixed;
+      pointer-events: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: firework-explode 0.8s ease-out forwards;
+      z-index: 1001;
+    }
+
+    @keyframes firework-explode {
+      0% { transform: scale(0); opacity: 1; }
+      50% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    .screen-flash {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 2000;
+      animation: flash 0.3s ease-out forwards;
+    }
+
+    @keyframes flash {
+      0% { opacity: 0.7; }
+      100% { opacity: 0; }
+    }
+
+    .install-prompt {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 15px 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      text-align: center;
+      z-index: 2000;
+      font-size: 0.9rem;
+      max-width: 90%;
+      display: none;
+    }
+
+    .install-prompt button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #667eea, #764ba2);
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .install-prompt .close {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="title" id="mainTitle">✨ Irene's Magic Buttons! ✨</h1>
+    
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+      <button class="tab-btn tab-btn-magic active" data-tab="magic">🎈 Magic</button>
+      <button class="tab-btn tab-btn-music" data-tab="music">🎵 Music</button>
+    </div>
+
+    <!-- Magic Tab -->
+    <div class="tab-content active" id="tab-magic">
+      <div class="score-display">Magic Points: <span id="score">0</span> 🌟</div>
+      <div class="combo-display" id="combo"></div>
+      <div class="button-grid" id="buttonGrid">
+        <button class="magic-btn btn-red" data-emoji="🎈" data-sound="pop">🎈</button>
+        <button class="magic-btn btn-orange" data-emoji="🦊" data-sound="yip">🦊</button>
+        <button class="magic-btn btn-yellow" data-emoji="⭐" data-sound="twinkle">⭐</button>
+        <button class="magic-btn btn-green" data-emoji="🐸" data-sound="ribbit">🐸</button>
+        <button class="magic-btn btn-blue" data-emoji="🦋" data-sound="flutter">🦋</button>
+        <button class="magic-btn btn-purple" data-emoji="🦄" data-sound="magical">🦄</button>
+        <button class="magic-btn btn-pink" data-emoji="🌸" data-sound="bloom">🌸</button>
+        <button class="magic-btn btn-cyan" data-emoji="🐬" data-sound="splash">🐬</button>
+        <button class="magic-btn btn-rainbow" data-emoji="🌈" data-sound="rainbow">🌈</button>
+        <button class="magic-btn btn-red" data-emoji="🎀" data-sound="pop">🎀</button>
+        <button class="magic-btn btn-secret" data-emoji="🧚" data-sound="fairy">🧚</button>
+        <button class="magic-btn btn-yellow" data-emoji="🐣" data-sound="chirp">🐣</button>
+      </div>
+    </div>
+
+    <!-- Music Tab -->
+    <div class="tab-content" id="tab-music">
+      <div class="score-display">Notes Played: <span id="musicScore">0</span> 🎶</div>
+      <div class="combo-display" id="musicCombo"></div>
+      <div class="button-grid button-grid-music" id="musicGrid">
+        <button class="music-btn note-c" data-note="C" data-freq="261.63">C</button>
+        <button class="music-btn note-d" data-note="D" data-freq="293.66">D</button>
+        <button class="music-btn note-e" data-note="E" data-freq="329.63">E</button>
+        <button class="music-btn note-f" data-note="F" data-freq="349.23">F</button>
+        <button class="music-btn note-g" data-note="G" data-freq="392.00">G</button>
+        <button class="music-btn note-a" data-note="A" data-freq="440.00">A</button>
+        <button class="music-btn note-b" data-note="B" data-freq="493.88">B</button>
+        <button class="music-btn note-c2" data-note="C'" data-freq="523.25">C'</button>
+        <button class="music-btn note-rainbow" data-note="ALL" data-freq="0">🌈 Play All! 🌈</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="install-prompt" id="installPrompt">
+    <button class="close" onclick="hideInstallPrompt()">×</button>
+    <div>✨ Add to Home Screen for the full magic experience! ✨</div>
+    <button onclick="hideInstallPrompt()">Got it!</button>
+  </div>
+
+  <script>
+    // Audio context for sound effects
+    let audioCtx = null;
+    
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // ==================== TAB SWITCHING ====================
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tabId = btn.dataset.tab;
+        
+        // Update buttons
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        // Update content
+        tabContents.forEach(content => {
+          content.classList.remove('active');
+          if (content.id === `tab-${tabId}`) {
+            content.classList.add('active');
+          }
+        });
+
+        // Play a little sound
+        playSound('tab');
+      });
+    });
+
+    // ==================== MAGIC TAB SOUNDS ====================
+    function playSound(type) {
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      switch(type) {
+        case 'tab':
+          osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.05);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+          osc.start(audioCtx.currentTime);
+          osc.stop(audioCtx.currentTime + 0.1);
+          break;
+        case 'pop':
+          osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+          osc.start(audioCtx.currentTime);
+          osc.stop(audioCtx.currentTime + 0.1);
+          break;
+        case 'twinkle':
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(1000, audioCtx.currentTime + 0.1);
+          osc.frequency.setValueAtTime(1200, audioCtx.currentTime + 0.2);
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+          osc.start(audioCtx.currentTime);
+          osc.stop(audioCtx.currentTime + 0.3);
+          break;
+        case 'magical':
+        case 'fairy':
+          [523, 659, 784, 1047].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'sine';
+            o.frequency.value = freq;
+            g.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.1 + 0.3);
+            o.start(audioCtx.currentTime + i * 0.1);
+            o.stop(audioCtx.currentTime + i * 0.1 + 0.3);
+          });
+          break;
+        case 'ribbit':
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+          osc.start(audioCtx.currentTime);
+          osc.stop(audioCtx.currentTime + 0.15);
+          break;
+        case 'splash':
+          const bufferSize = audioCtx.sampleRate * 0.2;
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+          }
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+          const noiseGain = audioCtx.createGain();
+          noise.connect(noiseGain);
+          noiseGain.connect(audioCtx.destination);
+          noiseGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+          noise.start(audioCtx.currentTime);
+          return;
+        case 'rainbow':
+          [261, 329, 392, 523].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'sine';
+            o.frequency.value = freq;
+            g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+            o.start(audioCtx.currentTime);
+            o.stop(audioCtx.currentTime + 0.5);
+          });
+          break;
+        case 'chirp':
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(1500, audioCtx.currentTime + 0.05);
+          osc.frequency.setValueAtTime(1200, audioCtx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+          osc.start(audioCtx.currentTime);
+          osc.stop(audioCtx.currentTime + 0.15);
+          break;
+        default:
+          osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+          osc.start(audioCtx.currentTime);
+          osc.stop(audioCtx.currentTime + 0.1);
+      }
+    }
+
+    // ==================== MUSIC TAB - PLAY NOTES ====================
+    function playNote(frequency, duration = 0.5) {
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+      
+      gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+      
+      osc.start(audioCtx.currentTime);
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playAllNotes() {
+      initAudio();
+      const notes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25];
+      notes.forEach((freq, i) => {
+        setTimeout(() => playNote(freq, 0.3), i * 150);
+      });
+    }
+
+    // ==================== SCORE & COMBO SYSTEMS ====================
+    let score = 0;
+    let combo = 0;
+    let comboTimer = null;
+    const scoreEl = document.getElementById('score');
+    const comboEl = document.getElementById('combo');
+
+    let musicScore = 0;
+    let musicCombo = 0;
+    let musicComboTimer = null;
+    const musicScoreEl = document.getElementById('musicScore');
+    const musicComboEl = document.getElementById('musicCombo');
+
+    function addPoints(base) {
+      combo++;
+      const points = base * Math.min(combo, 10);
+      score += points;
+      scoreEl.textContent = score;
+      
+      if (combo >= 3) {
+        comboEl.textContent = `🔥 ${combo}x COMBO! 🔥`;
+        comboEl.classList.add('active');
+      }
+      
+      clearTimeout(comboTimer);
+      comboTimer = setTimeout(() => {
+        combo = 0;
+        comboEl.classList.remove('active');
+      }, 1000);
+
+      if (score >= 100 && score < 110) celebration('🎉 100 points! 🎉', comboEl);
+      if (score >= 500 && score < 510) celebration('🌟 SUPERSTAR! 🌟', comboEl);
+      if (score >= 1000 && score < 1010) celebration('👑 MAGIC MASTER! 👑', comboEl);
+    }
+
+    function addMusicPoints(base) {
+      musicCombo++;
+      const points = base * Math.min(musicCombo, 10);
+      musicScore += points;
+      musicScoreEl.textContent = musicScore;
+      
+      if (musicCombo >= 3) {
+        musicComboEl.textContent = `🎼 ${musicCombo}x MELODY! 🎼`;
+        musicComboEl.classList.add('active');
+      }
+      
+      clearTimeout(musicComboTimer);
+      musicComboTimer = setTimeout(() => {
+        musicCombo = 0;
+        musicComboEl.classList.remove('active');
+      }, 1500);
+
+      if (musicScore >= 100 && musicScore < 110) celebration('🎵 100 notes! 🎵', musicComboEl);
+      if (musicScore >= 500 && musicScore < 510) celebration('🎹 PIANO PRO! 🎹', musicComboEl);
+      if (musicScore >= 1000 && musicScore < 1010) celebration('🎻 MAESTRO! 🎻', musicComboEl);
+    }
+
+    function celebration(text, element) {
+      element.textContent = text;
+      element.classList.add('active');
+      createConfetti(30);
+      setTimeout(() => {
+        if ((element === comboEl && combo < 3) || (element === musicComboEl && musicCombo < 3)) {
+          element.classList.remove('active');
+        }
+      }, 2000);
+    }
+    
+    // ==================== PARTICLE EFFECTS ====================
+    const emojis = ['✨', '💫', '⭐', '🌟', '💖', '🎀', '🦋', '🌸', '🍭', '🎈'];
+    const musicEmojis = ['🎵', '🎶', '🎼', '🎹', '✨', '💫', '🌟', '🎤'];
+    
+    function createParticles(x, y, emoji, count = 8, emojiSet = emojis) {
+      for (let i = 0; i < count; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.textContent = emoji || emojiSet[Math.floor(Math.random() * emojiSet.length)];
+        particle.style.left = (x + (Math.random() - 0.5) * 50) + 'px';
+        particle.style.top = y + 'px';
+        particle.style.animationDuration = (0.5 + Math.random() * 0.5) + 's';
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 1000);
+      }
+    }
+
+    function createConfetti(count = 20) {
+      const colors = ['#ff6b6b', '#ffa502', '#ffd32a', '#2ed573', '#70a1ff', '#a55eea', '#ff9ff3'];
+      for (let i = 0; i < count; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.top = '-20px';
+        confetti.style.width = (5 + Math.random() * 10) + 'px';
+        confetti.style.height = confetti.style.width;
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 4000);
+      }
+    }
+
+    function createFirework(x, y, color) {
+      for (let i = 0; i < 12; i++) {
+        const spark = document.createElement('div');
+        spark.className = 'firework';
+        spark.style.left = x + 'px';
+        spark.style.top = y + 'px';
+        spark.style.background = color;
+        const angle = (i / 12) * Math.PI * 2;
+        const distance = 50 + Math.random() * 50;
+        spark.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px)`;
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 800);
+      }
+    }
+
+    function flashScreen(color) {
+      const flash = document.createElement('div');
+      flash.className = 'screen-flash';
+      flash.style.background = color;
+      document.body.appendChild(flash);
+      setTimeout(() => flash.remove(), 300);
+    }
+
+    // ==================== BACKGROUND CHANGES ====================
+    const backgrounds = [
+      'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)',
+      'linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #f093fb 100%)',
+      'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+      'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+      'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+      'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+      'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+      'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+    ];
+    
+    function changeBackground() {
+      document.body.style.background = backgrounds[Math.floor(Math.random() * backgrounds.length)];
+    }
+
+    // ==================== MAGIC BUTTON HANDLERS ====================
+    document.querySelectorAll('.magic-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top;
+        
+        const emoji = btn.dataset.emoji;
+        const sound = btn.dataset.sound;
+        
+        playSound(sound);
+        createParticles(x, y, emoji);
+        btn.classList.add('wiggle');
+        setTimeout(() => btn.classList.remove('wiggle'), 500);
+        
+        addPoints(10);
+        
+        if (emoji === '🌈') {
+          changeBackground();
+          createConfetti(15);
+          flashScreen('rgba(255,255,255,0.5)');
+        }
+        if (emoji === '🧚') {
+          for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+              createParticles(
+                Math.random() * window.innerWidth,
+                Math.random() * window.innerHeight,
+                '✨',
+                5
+              );
+            }, i * 100);
+          }
+          createConfetti(20);
+          changeBackground();
+        }
+        if (emoji === '🦄') {
+          createFirework(x, y - 50, '#a55eea');
+        }
+
+        if (navigator.vibrate) navigator.vibrate(30);
+      });
+
+      btn.addEventListener('touchstart', () => initAudio(), { passive: true });
+    });
+
+    // ==================== MUSIC BUTTON HANDLERS ====================
+    const noteColors = {
+      'C': '#ff6b6b', 'D': '#ffa502', 'E': '#ffd32a', 'F': '#2ed573',
+      'G': '#54a0ff', 'A': '#5f27cd', 'B': '#a55eea', "C'": '#ff9ff3'
+    };
+
+    document.querySelectorAll('.music-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top;
+        
+        const note = btn.dataset.note;
+        const freq = parseFloat(btn.dataset.freq);
+        
+        if (note === 'ALL') {
+          // Play all notes + confetti explosion!
+          playAllNotes();
+          createConfetti(40);
+          changeBackground();
+          flashScreen('rgba(255,255,255,0.6)');
+          createParticles(x, y, '🌈', 12, musicEmojis);
+          addMusicPoints(50);
+          
+          // Flash each note button
+          document.querySelectorAll('.music-btn:not(.note-rainbow)').forEach((b, i) => {
+            setTimeout(() => {
+              b.classList.add('wiggle');
+              setTimeout(() => b.classList.remove('wiggle'), 300);
+            }, i * 150);
+          });
+        } else {
+          playNote(freq);
+          createParticles(x, y, '🎵', 6, musicEmojis);
+          flashScreen(noteColors[note] + '40');
+          addMusicPoints(10);
+        }
+        
+        btn.classList.add('wiggle');
+        setTimeout(() => btn.classList.remove('wiggle'), 500);
+
+        if (navigator.vibrate) navigator.vibrate(30);
+      });
+
+      btn.addEventListener('touchstart', () => initAudio(), { passive: true });
+    });
+
+    // ==================== TITLE SURPRISE ====================
+    document.getElementById('mainTitle').addEventListener('click', () => {
+      createConfetti(25);
+      playSound('magical');
+      changeBackground();
+      flashScreen('rgba(255,215,0,0.4)');
+    });
+
+    // ==================== TOUCH TRAIL ====================
+    const trailEmojis = ['✨', '💫', '⭐', '🌟', '💖'];
+    
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        const touch = e.touches[0];
+        const trail = document.createElement('div');
+        trail.className = 'magic-trail';
+        trail.textContent = trailEmojis[Math.floor(Math.random() * trailEmojis.length)];
+        trail.style.left = touch.clientX + 'px';
+        trail.style.top = touch.clientY + 'px';
+        document.body.appendChild(trail);
+        setTimeout(() => trail.remove(), 500);
+      }
+    }, { passive: true });
+
+    // ==================== SHAKE DETECTION ====================
+    let lastShake = 0;
+    if (window.DeviceMotionEvent) {
+      window.addEventListener('devicemotion', (e) => {
+        const acc = e.accelerationIncludingGravity;
+        if (acc) {
+          const total = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+          if (total > 40 && Date.now() - lastShake > 1000) {
+            lastShake = Date.now();
+            document.body.classList.add('shake');
+            setTimeout(() => document.body.classList.remove('shake'), 500);
+            createConfetti(30);
+            playSound('magical');
+            
+            // Add bonus to active tab
+            if (document.getElementById('tab-magic').classList.contains('active')) {
+              addPoints(50);
+              comboEl.textContent = '🎊 SHAKE BONUS! 🎊';
+              comboEl.classList.add('active');
+            } else {
+              addMusicPoints(50);
+              musicComboEl.textContent = '🎊 SHAKE BONUS! 🎊';
+              musicComboEl.classList.add('active');
+            }
+          }
+        }
+      });
+    }
+
+    // ==================== DOUBLE TAP ====================
+    let lastTap = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        createConfetti(10);
+      }
+      lastTap = now;
+    });
+
+    // ==================== PWA / INSTALL ====================
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function showInstallPrompt() {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+      
+      if (isIOS && !isStandalone) {
+        setTimeout(() => {
+          document.getElementById('installPrompt').style.display = 'block';
+        }, 3000);
+      }
+    }
+
+    function hideInstallPrompt() {
+      document.getElementById('installPrompt').style.display = 'none';
+      localStorage.setItem('installPromptDismissed', 'true');
+    }
+
+    if (!localStorage.getItem('installPromptDismissed')) {
+      showInstallPrompt();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    // ==================== SAVE/LOAD SCORES ====================
+    window.addEventListener('beforeunload', () => {
+      localStorage.setItem('magicScore', score);
+      localStorage.setItem('musicScore', musicScore);
+    });
+
+    const savedMagicScore = localStorage.getItem('magicScore');
+    if (savedMagicScore) {
+      score = parseInt(savedMagicScore);
+      scoreEl.textContent = score;
+    }
+
+    const savedMusicScore = localStorage.getItem('musicScore');
+    if (savedMusicScore) {
+      musicScore = parseInt(savedMusicScore);
+      musicScoreEl.textContent = musicScore;
+    }
+  </script>
+</body>
+</html>
